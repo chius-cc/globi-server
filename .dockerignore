@@ -1,0 +1,12 @@
+.git
+.env
+.deploy.env
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.mypy_cache
+htmlcov
+*.log
+docs/superpowers

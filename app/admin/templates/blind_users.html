@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}盲人用户{% endblock %}
+{% block content %}
+<h4 class="mb-3">盲人用户</h4>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-auto">
+    <input type="text" name="q" class="form-control" placeholder="搜索姓名..." aria-label="搜索姓名" value="{{ query or '' }}">
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i> 搜索</button>
+    <a href="/admin/blind-users" class="btn btn-outline-secondary">清除</a>
+  </div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead class="table-light">
+      <tr>
+        <th scope="col">姓名</th>
+        <th scope="col">所属家属</th>
+        <th scope="col">设备标签</th>
+        <th scope="col">在线状态</th>
+        <th scope="col">最近定位</th>
+        <th scope="col">绑定时间</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.blind_user_name }}</td>
+        <td class="small">{{ u.family_display_name or '-' }}</td>
+        <td class="small">{{ u.device_label or '-' }}</td>
+        <td>
+          {% if u.is_online %}
+          <span class="badge bg-success">在线</span>
+          {% else %}
+          <span class="badge bg-secondary">离线</span>
+          {% endif %}
+        </td>
+        <td class="small">
+          {% if u.last_seen_at %}
+          {{ u.last_seen_at.strftime('%m-%d %H:%M') }}
+          {% else %}-{% endif %}
+        </td>
+        <td class="small">{{ u.linked_at.strftime('%Y-%m-%d') if u.linked_at else '-' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="text-center text-muted py-4">暂无数据</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if total_pages > 1 %}
+<nav>
+  <ul class="pagination pagination-sm justify-content-center">
+    {% for p in range(1, total_pages + 1) %}
+    <li class="page-item {% if p == page %}active{% endif %}">
+      <a class="page-link" href="?q={{ query | urlencode }}&amp;page={{ p }}">{{ p }}</a>
+    </li>
+    {% endfor %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}

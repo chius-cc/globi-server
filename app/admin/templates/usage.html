@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}用量统计{% endblock %}
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+{% endblock %}
+{% block content %}
+<h4 class="mb-3">用量统计</h4>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-4">
+    <div class="card border-0 shadow-sm text-center">
+      <div class="card-body">
+        <div class="text-muted small">今日聊天</div>
+        <div class="h2 mb-0">{{ daily.chat }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="card border-0 shadow-sm text-center">
+      <div class="card-body">
+        <div class="text-muted small">今日 STT</div>
+        <div class="h2 mb-0">{{ daily.stt }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="card border-0 shadow-sm text-center">
+      <div class="card-body">
+        <div class="text-muted small">今日 TTS</div>
+        <div class="h2 mb-0">{{ daily.tts }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white">
+    <h5 class="mb-0">近 30 天趋势</h5>
+  </div>
+  <div class="card-body">
+    <canvas id="trendChart" height="100"></canvas>
+  </div>
+</div>
+
+<script>
+const ctx = document.getElementById('trendChart').getContext('2d');
+new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: {{ trend_labels | safe }},
+    datasets: [
+      { label: '聊天', data: {{ trend_chat }}, borderColor: '#0d6efd', tension: 0.2, fill: true, backgroundColor: 'rgba(13,110,253,0.05)' },
+      { label: 'STT', data: {{ trend_stt }}, borderColor: '#198754', tension: 0.2, fill: true, backgroundColor: 'rgba(25,135,84,0.05)' },
+      { label: 'TTS', data: {{ trend_tts }}, borderColor: '#dc3545', tension: 0.2, fill: true, backgroundColor: 'rgba(220,53,69,0.05)' }
+    ]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+</script>
+{% endblock %}

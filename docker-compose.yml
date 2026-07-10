@@ -1,0 +1,116 @@
+services:
+  globi-server:
+    image: ${REGISTRY:-ghcr.io/chius-me}/globi-server:${APP_VERSION:-latest}
+    container_name: globi-server
+    restart: always
+    ports:
+      - "30080:8000"
+    environment:
+      # Chat fallback via DeepSeek official OpenAI-compatible API
+      - DEEPSEEK_BASE_URL=${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+      - DEEPSEEK_MODEL=${DEEPSEEK_MODEL:-deepseek-v4-pro}
+      - DEEPSEEK_MAX_TOKENS=160
+      - DEEPSEEK_TEMPERATURE=0.3
+
+      # OAuth provider configs
+      - OAUTH_CALLBACK_BASE_URL=http://localhost:8000
+      - GITHUB_CLIENT_ID=${GITHUB_CLIENT_ID}
+      - LOCAL_AUTH_JWT_ISSUER=globi-server-local
+      - LOCAL_AUTH_JWT_ALGORITHM=HS256
+      - LOCAL_AUTH_ACCESS_TOKEN_EXPIRES_MINUTES=15
+      - LOCAL_AUTH_REFRESH_TOKEN_EXPIRES_DAYS=30
+      - LOCAL_AUTH_PASSWORD_MIN_LENGTH=8
+      - LOCAL_AUTH_EMAIL_CODE_LENGTH=6
+      - LOCAL_AUTH_EMAIL_CODE_TTL_SECONDS=600
+      - LOCAL_AUTH_RESET_CODE_TTL_SECONDS=600
+      - LOCAL_AUTH_EMAIL_CODE_MAX_ATTEMPTS=5
+      - LOCAL_AUTH_EMAIL_SEND_COOLDOWN_SECONDS=60
+      - LOCAL_AUTH_RATE_LIMIT_WINDOW_SECONDS=60
+      - LOCAL_AUTH_REGISTER_LIMIT_PER_WINDOW=5
+      - LOCAL_AUTH_LOGIN_LIMIT_PER_WINDOW=10
+      - LOCAL_AUTH_VERIFY_LIMIT_PER_WINDOW=10
+      - LOCAL_AUTH_RESEND_LIMIT_PER_WINDOW=5
+      - LOCAL_AUTH_FORGOT_PASSWORD_LIMIT_PER_WINDOW=5
+      - LOCAL_AUTH_RESET_PASSWORD_LIMIT_PER_WINDOW=10
+      - LOCAL_AUTH_OAUTH_REFRESH_LIMIT_PER_WINDOW=10
+      - LOCAL_AUTH_OAUTH_LOGOUT_LIMIT_PER_WINDOW=20
+      - SMTP_HOST=smtp.resend.com
+      - SMTP_PORT=465
+      - SMTP_SECURE=true
+      - SMTP_USER=resend
+      - SMTP_FROM=Globi <noreply@notify.chius.cc>
+      - SMTP_TIMEOUT_SECONDS=10
+      # Use local Postgres in Docker Compose
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=chius
+      - POSTGRES_DB=chiusdb
+      - POSTGRES_MIN_POOL_SIZE=1
+      - POSTGRES_MAX_POOL_SIZE=5
+      - POSTGRES_TIMEOUT=10
+      # Use local Redis in Docker Compose
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_DB=0
+      - REDIS_TIMEOUT=5
+      - DASHSCOPE_CHAT_MODEL=${DASHSCOPE_CHAT_MODEL:-qwen-plus}
+      - DASHSCOPE_STT_MODEL=${DASHSCOPE_STT_MODEL:-qwen3-asr-flash}
+      - DASHSCOPE_TTS_MODEL=${DASHSCOPE_TTS_MODEL:-qwen3-tts-flash}
+      - DASHSCOPE_TTS_VOICE=${DASHSCOPE_TTS_VOICE:-Cherry}
+      - DASHSCOPE_TTS_WEBSOCKET_URL=wss://dashscope.aliyuncs.com/api-ws/v1/inference
+      - MINIO_ENDPOINT=${MINIO_ENDPOINT:-http://localhost:9000}
+      - MINIO_BUCKET=${MINIO_BUCKET:-globi}
+      - MINIO_AUDIO_PREFIX=${MINIO_AUDIO_PREFIX:-assistant-audio}
+      - MINIO_PRESIGNED_URL_EXPIRES_SECONDS=${MINIO_PRESIGNED_URL_EXPIRES_SECONDS:-900}
+      - MINIO_PUBLIC_BASE_URL=${MINIO_PUBLIC_BASE_URL:-}
+      - TRUSTED_PROXY_IPS=${TRUSTED_PROXY_IPS:-}
+
+      # Secret variables
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - DASHSCOPE_API_KEY=${DASHSCOPE_API_KEY}
+      - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY}
+      - MINIO_SECRET_KEY=${MINIO_SECRET_KEY}
+      - LOCAL_AUTH_JWT_SECRET=${LOCAL_AUTH_JWT_SECRET}
+      - SMTP_PASS=${SMTP_PASS}
+      - GITHUB_CLIENT_SECRET=${GITHUB_CLIENT_SECRET}
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
+      - ADMIN_USERNAME=${ADMIN_USERNAME}
+      - ADMIN_PASSWORD_HASH=${ADMIN_PASSWORD_HASH}
+      - ADMIN_SECRET_KEY=${ADMIN_SECRET_KEY}
+    depends_on:
+      - postgres
+      - redis
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: globi-postgres
+    restart: always
+    environment:
+      - POSTGRES_USER=chius
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=chiusdb
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U chius -d chiusdb" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: globi-redis
+    restart: always
+    command: redis-server --requirepass ${REDIS_PASSWORD}
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: [ "CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  redis_data:

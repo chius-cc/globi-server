@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+python-jose[cryptography]
+httpx
+itsdangerous
+jinja2
+argon2-cffi
+dashscope
+asyncpg
+redis
+python-multipart
+minio
+websockets

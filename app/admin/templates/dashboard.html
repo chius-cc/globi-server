@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}仪表盘{% endblock %}
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+{% endblock %}
+{% block content %}
+<h4 class="mb-4">仪表盘</h4>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <div class="text-muted small">家属账号</div>
+            <div class="h3 mb-0">{{ stats.family_accounts }}</div>
+          </div>
+          <i class="bi bi-people fs-1 text-primary opacity-25"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <div class="text-muted small">盲人用户</div>
+            <div class="h3 mb-0">{{ stats.blind_users }}</div>
+          </div>
+          <i class="bi bi-person-wheelchair fs-1 text-success opacity-25"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <div class="text-muted small">活跃绑定</div>
+            <div class="h3 mb-0">{{ stats.active_links }}</div>
+          </div>
+          <i class="bi bi-link-45deg fs-1 text-info opacity-25"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <div class="text-muted small">系统状态</div>
+            <div class="h3 mb-0">
+              {% if stats.postgres_ok and stats.redis_ok %}
+              <span class="text-success"><i class="bi bi-check-circle-fill"></i></span>
+              {% else %}
+              <span class="text-danger"><i class="bi bi-exclamation-circle-fill"></i></span>
+              {% endif %}
+            </div>
+          </div>
+          <i class="bi bi-hdd-stack fs-1 text-secondary opacity-25"></i>
+        </div>
+        <div class="mt-1 small">
+          PG: {% if stats.postgres_ok %}<span class="text-success">OK</span>{% else %}<span class="text-danger">ERR</span>{% endif %}
+          · Redis: {% if stats.redis_ok %}<span class="text-success">OK</span>{% else %}<span class="text-danger">ERR</span>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white">
+    <h5 class="mb-0">近 7 天助手调用趋势</h5>
+  </div>
+  <div class="card-body">
+    <canvas id="usageChart" height="100"></canvas>
+  </div>
+</div>
+
+<script>
+const ctx = document.getElementById('usageChart').getContext('2d');
+new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: {{ stats.chart_labels | safe }},
+    datasets: [
+      { label: '聊天', data: {{ stats.chat_counts }}, borderColor: '#0d6efd', tension: 0.2 },
+      { label: 'STT', data: {{ stats.stt_counts }}, borderColor: '#198754', tension: 0.2 },
+      { label: 'TTS', data: {{ stats.tts_counts }}, borderColor: '#dc3545', tension: 0.2 }
+    ]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+</script>
+{% endblock %}

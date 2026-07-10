@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}家属账号{% endblock %}
+{% block content %}
+<h4 class="mb-3">家属账号</h4>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-auto">
+    <input type="text" name="q" class="form-control" placeholder="搜索邮箱..." aria-label="搜索邮箱" value="{{ query or '' }}">
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i> 搜索</button>
+    <a href="/admin/family-accounts" class="btn btn-outline-secondary">清除</a>
+  </div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead class="table-light">
+      <tr>
+        <th scope="col">邮箱</th>
+        <th scope="col">邮箱验证</th>
+        <th scope="col">关联盲人</th>
+        <th scope="col">注册时间</th>
+        <th scope="col">最后登录</th>
+        <th scope="col">状态</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for acc in accounts %}
+      <tr>
+        <td>{{ acc.email }}</td>
+        <td>
+          {% if acc.email_verified_at %}
+          <span class="badge bg-success">已验证</span>
+          {% else %}
+          <span class="badge bg-warning text-dark">未验证</span>
+          {% endif %}
+        </td>
+        <td>{{ acc.blind_count }}</td>
+        <td class="small">{{ acc.created_at.strftime('%Y-%m-%d %H:%M') if acc.created_at else '-' }}</td>
+        <td class="small">{{ acc.last_login_at.strftime('%Y-%m-%d %H:%M') if acc.last_login_at else '-' }}</td>
+        <td><span class="badge bg-success">正常</span></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="text-center text-muted py-4">暂无数据</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if total_pages > 1 %}
+<nav>
+  <ul class="pagination pagination-sm justify-content-center">
+    {% for p in range(1, total_pages + 1) %}
+    <li class="page-item {% if p == page %}active{% endif %}">
+      <a class="page-link" href="?q={{ query | urlencode }}&amp;page={{ p }}">{{ p }}</a>
+    </li>
+    {% endfor %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}
