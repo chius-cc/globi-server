@@ -42,7 +42,7 @@
 
 1. **克隆仓库：**
    ```bash
-   git clone https://github.com/chius-me/globi-server.git
+   git clone https://github.com/chius-cc/globi-server.git
    cd globi-server
    ```
 

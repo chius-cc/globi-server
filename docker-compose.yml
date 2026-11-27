@@ -1,6 +1,6 @@
 services:
   globi-server:
-    image: ${REGISTRY:-ghcr.io/chius-me}/globi-server:${APP_VERSION:-latest}
+    image: ${REGISTRY:-ghcr.io/chius-cc}/globi-server:${APP_VERSION:-latest}
     container_name: globi-server
     restart: always
     ports:
